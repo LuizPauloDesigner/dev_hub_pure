@@ -59,7 +59,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User>(() => {
         try {
             const saved = localStorage.getItem('auth_user');
-            if (saved) return JSON.parse(saved);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.id) return parsed;
+            }
         } catch (e) {}
         return DEFAULT_USER;
     });
