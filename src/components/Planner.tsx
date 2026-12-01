@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Calendar, CheckCircle2, ListTodo, Activity, Target, Trash2, Plus, CalendarDays, Heart, Palette } from 'lucide-react';
+import { Calendar, CheckCircle2, ListTodo, Activity, Target, Trash2, Plus, CalendarDays, Heart, Palette, BookOpen } from 'lucide-react';
 import { WeeklyPlanner } from '@/components/WeeklyPlanner';
 import { MonthlyPlanner } from '@/components/MonthlyPlanner';
 import { WheelOfLife } from '@/components/WheelOfLife';
 import { YearInPixels } from '@/components/YearInPixels';
 import { DreamBoard } from '@/components/DreamBoard';
+import { MediaTracker } from '@/components/MediaTracker';
 import { Image as ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -168,6 +169,7 @@ export const Planner = () => {
           <TabsTrigger value="autoconhecimento" className="flex items-center gap-2"><Heart className="w-4 h-4" /> Roda da Vida</TabsTrigger>
           <TabsTrigger value="pixels" className="flex items-center gap-2"><Palette className="w-4 h-4" /> Ano em Pixels</TabsTrigger>
           <TabsTrigger value="dreamboard" className="flex items-center gap-2"><ImageIcon className="w-4 h-4" /> Tábua dos Sonhos</TabsTrigger>
+          <TabsTrigger value="media" className="flex items-center gap-2"><BookOpen className="w-4 h-4" /> Mídia & Leitura</TabsTrigger>
         </TabsList>
 
         <TabsContent value="mes" className="space-y-4">
@@ -188,6 +190,10 @@ export const Planner = () => {
 
         <TabsContent value="dreamboard" className="space-y-4">
           <DreamBoard />
+        </TabsContent>
+
+        <TabsContent value="media" className="space-y-4">
+          <MediaTracker />
         </TabsContent>
 
         <TabsContent value="dia" className="space-y-6">

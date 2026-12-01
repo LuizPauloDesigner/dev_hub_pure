@@ -437,6 +437,26 @@ export interface DreamBoardItem {
   createdAt: string;
 }
 
+export type MediaCategory = 'book' | 'movie' | 'series';
+export type MediaStatus = 'completed' | 'in_progress' | 'planned' | 'abandoned';
+
+export interface MediaItem {
+  id: string;
+  projectId: string;
+  title: string;
+  creator: string;
+  category: MediaCategory;
+  status: MediaStatus;
+  progressCurrent: number;
+  progressTotal: number;
+  rating: number;
+  startDate?: string;
+  endDate?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface Board {
   id: string;
   title: string;
@@ -644,6 +664,7 @@ export interface AppState {
   dreamBoard: DreamBoardItem[];
   boardConnections: BoardConnection[];
   flashcards: EnglishFlashcard[];
+  mediaItems: MediaItem[];
 }
 
 interface AppContextType {
@@ -775,6 +796,9 @@ interface AppContextType {
   deleteFlashcard: (id: string) => void;
   markFlashcardReviewed: (id: string, status: 'learning' | 'review' | 'mastered') => void;
   toggleFlashcardFavorite: (id: string) => void;
+  addMediaItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  updateMediaItem: (id: string, updates: Partial<MediaItem>) => void;
+  deleteMediaItem: (id: string) => void;
   isLoading: boolean;
 }
 
@@ -874,6 +898,7 @@ const initialState: AppState = {
   moodPixels: [],
   dreamBoard: [],
   flashcards: INITIAL_FLASHCARDS,
+  mediaItems: [],
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -2006,6 +2031,32 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setState(prev => ({ ...prev, dreamBoard: prev.dreamBoard.filter(d => d.id !== id) }));
   };
 
+  const addMediaItem = (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const now = new Date().toISOString();
+    const newItem: MediaItem = {
+      ...item,
+      id: crypto.randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    setState(prev => ({ ...prev, mediaItems: [newItem, ...(prev.mediaItems || [])] }));
+  };
+
+  const updateMediaItem = (id: string, updates: Partial<MediaItem>) => {
+    const now = new Date().toISOString();
+    setState(prev => ({
+      ...prev,
+      mediaItems: (prev.mediaItems || []).map(m => m.id === id ? { ...m, ...updates, updatedAt: now } : m),
+    }));
+  };
+
+  const deleteMediaItem = (id: string) => {
+    setState(prev => ({
+      ...prev,
+      mediaItems: (prev.mediaItems || []).filter(m => m.id !== id),
+    }));
+  };
+
   const addBoard = (board: Omit<Board, 'id' | 'createdAt'>) => {
     const newBoard = { ...board, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     setState(prev => ({ ...prev, boards: [newBoard, ...prev.boards] }));
@@ -2219,6 +2270,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     addBoardElement, updateBoardElement, deleteBoardElement,
     addBoardConnection, deleteBoardConnection,
     addFlashcard, updateFlashcard, deleteFlashcard, markFlashcardReviewed, toggleFlashcardFavorite,
+    addMediaItem, updateMediaItem, deleteMediaItem,
     isLoading
   }), [state, currentProject, currentTab, theme, searchQuery, isCommandPaletteOpen, isLoading]);
 

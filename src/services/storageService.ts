@@ -57,6 +57,7 @@ export const ENTITY_MAP: EntityMapping[] = [
   { store: 'boardElements', get: (s) => s.boardElements },
   { store: 'boardConnections', get: (s) => s.boardConnections },
   { store: 'flashcards', get: (s) => s.flashcards || [] },
+  { store: 'mediaItems', get: (s) => s.mediaItems || [] },
 ];
 
 // Settings keys that map directly from AppState
@@ -222,6 +223,7 @@ class StorageService {
       boardElements: entityData.boardElements || [],
       boardConnections: entityData.boardConnections || [],
       flashcards: entityData.flashcards || [],
+      mediaItems: entityData.mediaItems || [],
       encryptedPasswords: (settings as any).encryptedPasswords,
       encryptedFinancial: (settings as any).encryptedFinancial,
       encryptedContacts: (settings as any).encryptedContacts,
