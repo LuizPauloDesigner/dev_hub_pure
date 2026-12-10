@@ -115,8 +115,9 @@ export const Settings = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'devcommandcenter-backup.json';
+    a.download = `devcommandcenter-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
+    URL.revokeObjectURL(url);
     toast.success('Dados exportados');
   };
 
@@ -127,7 +128,13 @@ export const Settings = () => {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const data = JSON.parse(event.target?.result as string);
+        const parsed = JSON.parse(event.target?.result as string);
+        const data = parsed?.appState || parsed?.data || parsed;
+        const expectedKeys = ['notes', 'projects', 'kanban', 'financialTransactions', 'goals', 'habits', 'mediaItems', 'flashcards', 'diary'];
+        if (!data || typeof data !== 'object' || Array.isArray(data) || !expectedKeys.some(k => k in data)) {
+          toast.error('Arquivo de backup inválido: estrutura não reconhecida.');
+          return;
+        }
         storageService.importAll(data).then(() => {
           toast.success('Dados importados! Recarregando...');
           setTimeout(() => window.location.reload(), 1000);

@@ -60,11 +60,18 @@ import {
   Target,
   Cpu,
   Languages,
+  CheckCircle2,
+  AlertCircle,
+  Download,
+  Upload,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { db } from '@/services/db';
+import { storageService } from '@/services/storageService';
+import { cloudSync } from '@/services/cloudSync';
+import { toast } from 'sonner';
 import { PomodoroTimer } from './PomodoroTimer';
 import { NotificationHub } from './NotificationHub';
 
@@ -120,10 +127,64 @@ const categoryLabels: Record<string, string> = {
 
 export function ExtensionNavbar() {
   const { state, currentTab, setCurrentTab, theme, toggleTheme, setIsCommandPaletteOpen } = useApp();
-  const { isAuthenticated, user, logout, signOut, isAdmin, isOrgAdmin, isCloudConnected, syncCloudNow } = useAuth();
+  const { isAuthenticated, user, logout, signOut, isAdmin, isOrgAdmin, isCloudConnected, syncCloudNow, syncStatus, lastSyncError } = useAuth();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingCount, setPendingCount] = useState(0);
+  const backupInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleExportQuickBackup = async () => {
+    try {
+      const loaded = await storageService.loadAll();
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        version: 1,
+        data: loaded.state,
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `devhub-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Backup JSON exportado com sucesso!');
+    } catch (err: any) {
+      console.error('[Backup] Erro ao exportar:', err);
+      toast.error('Erro ao exportar backup JSON.');
+    }
+  };
+
+  const handleImportQuickBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const parsed = JSON.parse(event.target?.result as string);
+        const candidate = parsed?.appState || parsed?.data || parsed;
+        const expectedKeys = ['notes', 'projects', 'kanban', 'financialTransactions', 'goals', 'habits', 'mediaItems', 'flashcards', 'diary'];
+        const isValidBackup = candidate && typeof candidate === 'object' && !Array.isArray(candidate) && expectedKeys.some(k => k in candidate);
+        if (!isValidBackup) {
+          toast.error('Arquivo de backup inválido: estrutura de dados não reconhecida.');
+          return;
+        }
+        await storageService.importAll(candidate);
+        if (isCloudConnected && user?.id) {
+          cloudSync.markUserMutated();
+          await cloudSync.upload(user.id, true, { force: true });
+        }
+        toast.success('Backup restaurado com sucesso! Recarregando...');
+        setTimeout(() => window.location.reload(), 800);
+      } catch (err) {
+        console.error('[Backup] Erro ao importar:', err);
+        toast.error('Erro ao ler arquivo JSON de backup.');
+      } finally {
+        if (backupInputRef.current) backupInputRef.current.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
 
   useEffect(() => {
     const checkQueue = async () => {
@@ -277,20 +338,33 @@ export function ExtensionNavbar() {
 
         <div className="flex items-center gap-1">
           {/* Cloud Status */}
-          <div className={cn(
-            "flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium transition-colors",
-            isAuthenticated
-              ? (pendingCount > 0 ? "bg-yellow-500/10 text-yellow-500" : "bg-primary/10 text-primary")
-              : "bg-muted text-muted-foreground"
-          )}>
-            {isAuthenticated ? (
-              pendingCount > 0 ? (
-                <><RefreshCw className="h-3 w-3 animate-spin" /> <span className="hidden sm:inline">{pendingCount} pendente(s)</span></>
-              ) : (
-                <><Cloud className="h-3 w-3" /> <span className="hidden sm:inline">Nuvem Ativa</span></>
-              )
+          <div
+            title={
+              isCloudConnected
+                ? (syncStatus === 'error' ? `Erro de sincronização: ${lastSyncError || 'Falha desconhecida'}` : 'Status da sincronização com o Supabase')
+                : 'Modo local (sem sessão Supabase ativa)'
+            }
+            className={cn(
+              "flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium transition-colors",
+              !isCloudConnected
+                ? "bg-muted text-muted-foreground"
+                : syncStatus === 'error'
+                ? "bg-destructive/15 text-destructive"
+                : syncStatus === 'syncing' || pendingCount > 0
+                ? "bg-amber-500/15 text-amber-500"
+                : "bg-emerald-500/15 text-emerald-500"
+            )}
+          >
+            {!isCloudConnected ? (
+              <><CloudOff className="h-3 w-3" /> <span className="hidden sm:inline">Modo Local</span></>
+            ) : syncStatus === 'error' ? (
+              <><AlertCircle className="h-3 w-3" /> <span className="hidden sm:inline">Erro ao salvar</span></>
+            ) : syncStatus === 'syncing' || pendingCount > 0 ? (
+              <><RefreshCw className="h-3 w-3 animate-spin" /> <span className="hidden sm:inline">Sincronizando...</span></>
+            ) : syncStatus === 'synced' ? (
+              <><CheckCircle2 className="h-3 w-3" /> <span className="hidden sm:inline">Sincronizado</span></>
             ) : (
-              <><CloudOff className="h-3 w-3" /> <span className="hidden sm:inline">Offline</span></>
+              <><Cloud className="h-3 w-3" /> <span className="hidden sm:inline">Nuvem Ativa</span></>
             )}
           </div>
 
@@ -369,6 +443,16 @@ export function ExtensionNavbar() {
                   <span>Configurar Supabase</span>
                 </DropdownMenuItem>
 
+                <DropdownMenuItem onClick={handleExportQuickBackup} className="gap-2 cursor-pointer text-xs">
+                  <Download className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Exportar Backup (.json)</span>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem onClick={() => backupInputRef.current?.click()} className="gap-2 cursor-pointer text-xs">
+                  <Upload className="w-3.5 h-3.5 text-blue-500" />
+                  <span>Restaurar Backup (.json)</span>
+                </DropdownMenuItem>
+
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => setCurrentTab('profile')} className="gap-2 cursor-pointer">
                   <UserCircle className="h-4 w-4 text-primary" />
@@ -402,6 +486,13 @@ export function ExtensionNavbar() {
         </div>
       </div>
 
+      <input
+        ref={backupInputRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={handleImportQuickBackup}
+      />
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo, useRef } from 'react';
 import { storageService } from '@/services/storageService';
+import { cloudSync } from '@/services/cloudSync';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
 
@@ -913,6 +914,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   // Ref to track previous state for incremental diff
   const prevStateRef = useRef<AppState | null>(null);
+  const isApplyingRemoteUpdateRef = useRef(false);
 
   // ── Async Load from IndexedDB + Settings Store ──────────────────────────
   useEffect(() => {
@@ -991,6 +993,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           reloadedState.flashcards = INITIAL_FLASHCARDS;
         }
 
+        isApplyingRemoteUpdateRef.current = true;
         setState(reloadedState);
         setCurrentProjectState(loaded.currentProject);
 
@@ -1000,7 +1003,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           document.documentElement.classList.toggle('dark', newTheme === 'dark');
         }
 
-        prevStateRef.current = loaded.state;
+        prevStateRef.current = reloadedState;
       });
     });
   }, [theme]);
@@ -1036,10 +1039,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   // ── Smart Incremental Save (diff by reference) ─────────────────────────
   useEffect(() => {
     if (isLoading) return;
+    if (isApplyingRemoteUpdateRef.current) {
+      isApplyingRemoteUpdateRef.current = false;
+      prevStateRef.current = state;
+      return;
+    }
+
     const prev = prevStateRef.current;
     if (!prev) {
       prevStateRef.current = state;
       return;
+    }
+
+    if (cloudSync.isReadyForUserMutation()) {
+      cloudSync.markUserMutated();
     }
 
     // Delegate diffing + debounced writes to storageService

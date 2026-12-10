@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { db } from '@/services/db';
 import { getSupabaseClient, getSupabaseConfig, setSupabaseConfig, clearSupabaseConfig } from '@/services/supabaseClient';
-import { cloudSync } from '@/services/cloudSync';
+import { cloudSync, SyncStatus } from '@/services/cloudSync';
 import { toast } from 'sonner';
 
 export interface User {
@@ -28,6 +28,9 @@ interface AuthContextType {
     token: string | null;
     isAuthenticated: boolean;
     isCloudConnected: boolean;
+    isCloudHydrated: boolean;
+    syncStatus: SyncStatus;
+    lastSyncError: string | null;
     isAdmin: boolean;
     isOrgAdmin: boolean;
     isLoading: boolean;
@@ -71,18 +74,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [branding, setBranding] = useState<Branding | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isCloudConfigured, setIsCloudConfigured] = useState(getSupabaseConfig().isConfigured);
+    const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => cloudSync.getStatus().status);
+    const [lastSyncError, setLastSyncError] = useState<string | null>(() => cloudSync.getStatus().error);
+    const [isCloudHydrated, setIsCloudHydrated] = useState<boolean>(() => cloudSync.getStatus().isHydrated);
 
     const isCloudConnected = user.id !== DEFAULT_USER.id && isCloudConfigured;
 
-    // Check Supabase session on startup
+    // Subscribe to cloudSync status updates
+    useEffect(() => {
+        return cloudSync.subscribeStatus((snap) => {
+            setSyncStatus(snap.status);
+            setLastSyncError(snap.error);
+            setIsCloudHydrated(snap.isHydrated);
+        });
+    }, []);
+
+    // Check Supabase session on startup (read remote BEFORE allowing any write)
     useEffect(() => {
         const supabase = getSupabaseClient();
         if (!supabase) {
+            cloudSync.resetSession();
             setIsLoading(false);
             return;
         }
 
-        supabase.auth.getSession().then(({ data: { session } }) => {
+        let isMounted = true;
+
+        supabase.auth.getSession().then(async ({ data: { session }, error }) => {
+            if (!isMounted) return;
+            if (error) {
+                console.error('[AuthContext] Erro ao verificar sessão Supabase:', error);
+            }
+
             if (session?.user) {
                 const supaUser: User = {
                     id: session.user.id,
@@ -96,15 +119,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 localStorage.setItem('auth_user', JSON.stringify(supaUser));
                 localStorage.setItem('auth_token', session.access_token);
 
-                // Auto-sync from cloud on open
-                cloudSync.download(session.user.id, true);
+                // Hydrate from Supabase BEFORE unlocking auto-save
+                await cloudSync.download(session.user.id, true);
+            } else {
+                // No valid Supabase session -> fall back cleanly to local mode
+                cloudSync.resetSession();
+                setUser(DEFAULT_USER);
+                setToken('local_direct_token');
+                localStorage.removeItem('auth_user');
+                localStorage.removeItem('auth_token');
             }
-            setIsLoading(false);
-        }).catch(() => {
-            setIsLoading(false);
+            if (isMounted) setIsLoading(false);
+        }).catch((err) => {
+            console.error('[AuthContext] Falha em getSession:', err);
+            if (isMounted) setIsLoading(false);
         });
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (!isMounted) return;
             if (event === 'SIGNED_IN' && session?.user) {
                 const supaUser: User = {
                     id: session.user.id,
@@ -118,7 +150,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 localStorage.setItem('auth_user', JSON.stringify(supaUser));
                 localStorage.setItem('auth_token', session.access_token);
                 await cloudSync.download(session.user.id, true);
+            } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+                setToken(session.access_token);
+                localStorage.setItem('auth_token', session.access_token);
             } else if (event === 'SIGNED_OUT') {
+                cloudSync.resetSession();
                 setUser(DEFAULT_USER);
                 setToken('local_direct_token');
                 localStorage.removeItem('auth_user');
@@ -127,6 +163,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => {
+            isMounted = false;
             subscription.unsubscribe();
         };
     }, []);
@@ -200,8 +237,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 plan: 'pro',
             };
             login(data.session.access_token, supaUser);
-            toast.success('Conta criada com sucesso! Enviando dados iniciais para a nuvem...');
-            await cloudSync.upload(data.user.id, true);
+            toast.success('Conta criada com sucesso! Sincronizando workspace...');
+            await cloudSync.download(data.user.id, true);
         } else if (data.user && !data.session) {
             toast.info('Cadastro realizado! Se a confirmação de e-mail estiver ativa no Supabase, verifique sua caixa de entrada.');
         }
@@ -218,6 +255,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 console.error(e);
             }
         }
+        cloudSync.resetSession();
         logout();
         toast.info('Você saiu da sua conta. Retornando ao Modo Local.');
     };
@@ -227,7 +265,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             toast.info('Faça login com sua conta para sincronizar na nuvem.');
             return;
         }
-        await cloudSync.upload(user.id, false);
+        if (!cloudSync.getStatus().isHydrated) {
+            await cloudSync.download(user.id, false);
+            return;
+        }
+        await cloudSync.upload(user.id, false, { force: true });
     };
 
     const updateProfile = async (updates: Partial<User>) => {
@@ -277,6 +319,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             token,
             isAuthenticated: true,
             isCloudConnected,
+            isCloudHydrated,
+            syncStatus,
+            lastSyncError,
             isAdmin: true,
             isOrgAdmin: true,
             isLoading,

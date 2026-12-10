@@ -109,6 +109,13 @@ class StorageService {
     this.onRemoteUpdateCallback = callback;
   }
 
+  notifyRemoteUpdate() {
+    if (this.onRemoteUpdateCallback) {
+      this.onRemoteUpdateCallback();
+    }
+    this.broadcast('remote-update');
+  }
+
   setPlan(plan: string) {
     this.currentPlan = plan || 'free';
     console.log(`[StorageService] Active Plan: ${this.currentPlan.toUpperCase()}`);
@@ -438,18 +445,23 @@ class StorageService {
       }
     }
 
-    // 3. Supabase Cloud Sync (auto-save entire workspace state if connected)
+    // 3. Supabase Cloud Sync (auto-save entire workspace state if connected & hydrated)
     try {
       const storedUser = localStorage.getItem('auth_user');
       if (storedUser) {
         const parsed = JSON.parse(storedUser);
-        if (parsed.id && parsed.id !== 'local_master_dev') {
-          import('./cloudSync').then(({ cloudSync }) => {
-            cloudSync.upload(parsed.id, true);
-          });
+        if (parsed?.id && parsed.id !== 'local_master_dev') {
+          const { cloudSync } = await import('./cloudSync');
+          if (cloudSync.canAutoUpload(parsed.id)) {
+            await cloudSync.upload(parsed.id, true);
+          } else {
+            console.log('[StorageService] Auto-upload ignorado (aguardando hidratação inicial ou mutação do usuário).');
+          }
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      console.error('[StorageService] Erro ao acionar Supabase Cloud Sync:', e);
+    }
 
     this.broadcast('local-update');
   }
