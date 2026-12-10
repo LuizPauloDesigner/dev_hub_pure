@@ -458,6 +458,16 @@ export interface MediaItem {
   updatedAt?: string;
 }
 
+export interface SpotifyPlaylist {
+  id: string;
+  title: string;
+  type: 'playlist' | 'album' | 'track';
+  spotifyId: string;
+  embedUrl: string;
+  originalUrl: string;
+  createdAt: string;
+}
+
 export interface Board {
   id: string;
   title: string;
@@ -666,6 +676,7 @@ export interface AppState {
   boardConnections: BoardConnection[];
   flashcards: EnglishFlashcard[];
   mediaItems: MediaItem[];
+  spotifyPlaylists: SpotifyPlaylist[];
 }
 
 interface AppContextType {
@@ -800,6 +811,8 @@ interface AppContextType {
   addMediaItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateMediaItem: (id: string, updates: Partial<MediaItem>) => void;
   deleteMediaItem: (id: string) => void;
+  addSpotifyPlaylist: (playlist: Omit<SpotifyPlaylist, 'id' | 'createdAt'>) => string;
+  removeSpotifyPlaylist: (id: string) => void;
   isLoading: boolean;
 }
 
@@ -900,6 +913,7 @@ const initialState: AppState = {
   dreamBoard: [],
   flashcards: INITIAL_FLASHCARDS,
   mediaItems: [],
+  spotifyPlaylists: [],
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -2070,6 +2084,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }));
   };
 
+  const addSpotifyPlaylist = (playlist: Omit<SpotifyPlaylist, 'id' | 'createdAt'>) => {
+    const newItem: SpotifyPlaylist = {
+      ...playlist,
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    };
+    setState(prev => ({
+      ...prev,
+      spotifyPlaylists: [newItem, ...(prev.spotifyPlaylists || [])],
+    }));
+    return newItem.id;
+  };
+
+  const removeSpotifyPlaylist = (id: string) => {
+    setState(prev => ({
+      ...prev,
+      spotifyPlaylists: (prev.spotifyPlaylists || []).filter(p => p.id !== id),
+    }));
+  };
+
   const addBoard = (board: Omit<Board, 'id' | 'createdAt'>) => {
     const newBoard = { ...board, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     setState(prev => ({ ...prev, boards: [newBoard, ...prev.boards] }));
@@ -2284,6 +2318,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     addBoardConnection, deleteBoardConnection,
     addFlashcard, updateFlashcard, deleteFlashcard, markFlashcardReviewed, toggleFlashcardFavorite,
     addMediaItem, updateMediaItem, deleteMediaItem,
+    addSpotifyPlaylist, removeSpotifyPlaylist,
     isLoading
   }), [state, currentProject, currentTab, theme, searchQuery, isCommandPaletteOpen, isLoading]);
 

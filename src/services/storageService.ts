@@ -67,7 +67,7 @@ const SETTINGS_KEYS = [
   'musicPlayerVolume', 'musicPlayerShuffle', 'musicPlayerRepeat',
   'encryptedPasswords', 'encryptedFinancial', 'encryptedContacts',
   'encryptedChecklists', 'encryptedBudgets', 'encryptedPricingData',
-  'encryptedStock', 'encryptedTechSheets', 'integrations',
+  'encryptedStock', 'encryptedTechSheets', 'integrations', 'spotifyPlaylists',
 ] as const;
 
 // ─── Loaded Data ─────────────────────────────────────────────────────────
@@ -231,6 +231,7 @@ class StorageService {
       boardConnections: entityData.boardConnections || [],
       flashcards: entityData.flashcards || [],
       mediaItems: entityData.mediaItems || [],
+      spotifyPlaylists: (settings as any).spotifyPlaylists || [],
       encryptedPasswords: (settings as any).encryptedPasswords,
       encryptedFinancial: (settings as any).encryptedFinancial,
       encryptedContacts: (settings as any).encryptedContacts,

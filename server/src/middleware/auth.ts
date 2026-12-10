@@ -1,11 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
-    throw new Error('FATAL: JWT_SECRET environment variable is missing.');
-}
-const ACTUAL_SECRET = JWT_SECRET || 'secret';
+import { JWT_SECRET } from '../config';
 
 export interface AuthRequest extends Request {
     userId?: string;
@@ -21,7 +16,7 @@ export const authMiddleware = (req: AuthRequest, res: Response, next: NextFuncti
     }
 
     try {
-        const decoded: any = jwt.verify(token, ACTUAL_SECRET);
+        const decoded: any = jwt.verify(token, JWT_SECRET);
         req.userId = decoded.userId;
         req.organizationId = decoded.organizationId;
         req.subRole = decoded.subRole;

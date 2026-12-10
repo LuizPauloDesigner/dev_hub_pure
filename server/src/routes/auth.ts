@@ -6,6 +6,7 @@ import db from '../db';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { JWT_SECRET } from '../config';
 
 const router = Router();
 
@@ -17,14 +18,7 @@ const authLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 });
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET || JWT_SECRET === 'secret') {
-    if (process.env.NODE_ENV === 'production') {
-        throw new Error('FATAL: JWT_SECRET environment variable is missing or insecure in production.');
-    }
-    console.warn('[Security] Warning: JWT_SECRET is not securely configured. Using weak fallback for development ONLY.');
-}
-const ACTUAL_SECRET = JWT_SECRET || 'secret';
+
 
 const registerSchema = z.object({
     email: z.string().email(),
@@ -117,7 +111,7 @@ router.post('/register', authLimiter, async (req, res) => {
             userId,
             organizationId: orgId,
             subRole: subRole
-        }, ACTUAL_SECRET, { expiresIn: '7d' });
+        }, JWT_SECRET, { expiresIn: '7d' });
 
         res.status(201).json({
             token,
@@ -160,7 +154,7 @@ router.post('/login', authLimiter, async (req, res) => {
             userId: user.id,
             organizationId: user.organization_id,
             subRole: user.sub_role
-        }, ACTUAL_SECRET, { expiresIn: '7d' });
+        }, JWT_SECRET, { expiresIn: '7d' });
 
         res.json({
             token,

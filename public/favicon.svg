@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131c31" />
+      <stop offset="100%" stop-color="#0b1120" />
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="16" y1="18" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark surface matching --background / --card -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg-grad)" stroke="#23304c" stroke-width="2" />
+
+  <!-- Subtle top accent bar -->
+  <rect x="18" y="10" width="28" height="3" rx="1.5" fill="url(#accent-grad)" opacity="0.9" />
+
+  <!-- Command prompt chevron '>' -->
+  <path
+    d="M17 24L29 33L17 42"
+    stroke="url(#accent-grad)"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Command underscore '_' -->
+  <line
+    x1="32"
+    y1="42"
+    x2="47"
+    y2="42"
+    stroke="#f8fafc"
+    stroke-width="4.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Status dot -->
+  <circle cx="46" cy="23" r="3.5" fill="#10b981" />
+</svg>

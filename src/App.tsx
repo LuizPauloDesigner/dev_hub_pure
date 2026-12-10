@@ -12,6 +12,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
 import OrgAdmin from "./pages/OrgAdmin";
+import Billing from "./pages/Billing";
 import { SystemBanner } from "./components/SystemBanner";
 
 const queryClient = new QueryClient();
@@ -31,8 +32,9 @@ const App = () => (
                   <Route path="/" element={<Index />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/admin" element={<Admin />} />
-                  <Route path="/org-admin" element={<OrgAdmin />} />
-                  <Route path="*" element={<NotFound />} />
+        <Route path="/org-admin" element={<OrgAdmin />} />
+        <Route path="/billing" element={<Billing />} />
+        <Route path="*" element={<NotFound />} />
                 </Routes>
               </HashRouter>
             </MusicPlayerProvider>

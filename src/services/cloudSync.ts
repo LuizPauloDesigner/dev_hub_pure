@@ -47,6 +47,7 @@ const USER_DATA_ARRAY_KEYS: Array<keyof AppState> = [
   'moodPixels',
   'dreamBoard',
   'mediaItems',
+  'spotifyPlaylists',
 ];
 
 const SEED_FLASHCARD_IDS = new Set(['fc-1', 'fc-2', 'fc-3', 'fc-4', 'fc-5', 'fc-6']);

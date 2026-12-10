@@ -8,6 +8,7 @@ import entityRoutes from './routes/entities';
 import settingsRoutes from './routes/settings';
 import adminRoutes from './routes/admin';
 import organizationRoutes from './routes/organization';
+import invoicesRoutes from './routes/invoices';
 import helmet from 'helmet';
 import path from 'path';
 import { maintenanceMiddleware } from './middleware/maintenance';
@@ -130,8 +131,9 @@ app.use(maintenanceMiddleware as any);
 
 app.use('/api/entities', entityRoutes);
 app.use('/api/settings', settingsRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/org', organizationRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/org', organizationRoutes);
+  app.use('/api/invoices', invoicesRoutes);
 
 // --- SERVING STATIC FRONTEND FROM ROOT DIST ---
 const distPath = path.join(__dirname, '..', '..', 'dist');

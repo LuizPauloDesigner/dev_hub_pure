@@ -141,6 +141,54 @@ export const initDB = () => {
   if (!userColumnNames.includes('bio')) {
     db.exec("ALTER TABLE users ADD COLUMN bio TEXT");
   }
+
+  // --- Invoices ---
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS invoices (
+      id TEXT PRIMARY KEY,
+      organization_id TEXT,
+      user_id TEXT NOT NULL,
+      client_name TEXT NOT NULL,
+      client_email TEXT,
+      number TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'draft',
+      currency TEXT NOT NULL DEFAULT 'USD',
+      subtotal REAL NOT NULL DEFAULT 0,
+      tax REAL NOT NULL DEFAULT 0,
+      total REAL NOT NULL DEFAULT 0,
+      issue_date TEXT,
+      due_date TEXT,
+      notes TEXT,
+      items TEXT NOT NULL DEFAULT '[]',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE SET NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
+  // --- Billing configs ---
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS billing_configs (
+      id TEXT PRIMARY KEY,
+      organization_id TEXT,
+      user_id TEXT NOT NULL,
+      company_name TEXT,
+      company_address TEXT,
+      company_email TEXT,
+      company_phone TEXT,
+      tax_id TEXT,
+      currency TEXT NOT NULL DEFAULT 'USD',
+      tax_rate REAL NOT NULL DEFAULT 0,
+      payment_terms TEXT,
+      bank_details TEXT,
+      logo_url TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE SET NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
 };
 
 export default db;
