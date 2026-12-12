@@ -447,6 +447,9 @@ export interface MediaItem {
   title: string;
   creator: string;
   category: MediaCategory;
+  subcategory?: string;
+  coverUrl?: string;
+  yearOrSeason?: string;
   status: MediaStatus;
   progressCurrent: number;
   progressTotal: number;

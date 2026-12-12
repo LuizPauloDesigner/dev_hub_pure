@@ -151,16 +151,16 @@ export const Planner = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-1">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Centro de Comando (Planner)</h1>
-          <p className="text-muted-foreground mt-1">Conecte sua execução diária à sua visão de longo prazo.</p>
+          <p className="text-muted-foreground mt-1.5">Conecte sua execução diária à sua visão de longo prazo.</p>
         </div>
       </div>
 
       <Tabs defaultValue="dia" className="w-full">
-        <TabsList className="mb-4">
+        <TabsList className="mb-6 flex-wrap h-auto gap-1">
           <TabsTrigger value="dia" className="flex items-center gap-2"><Target className="w-4 h-4" /> Meu Dia</TabsTrigger>
           <TabsTrigger value="semana" className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Semana</TabsTrigger>
           <TabsTrigger value="mes" className="flex items-center gap-2"><CalendarDays className="w-4 h-4" /> Mês</TabsTrigger>
