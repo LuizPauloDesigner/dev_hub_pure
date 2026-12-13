@@ -758,6 +758,7 @@ export const Settings = () => {
               { id: 'videos', label: 'Biblioteca de Vídeos', protected: false },
               { id: 'favorites', label: 'Favoritos', protected: false },
               { id: 'notes', label: 'Notas', protected: false },
+              { id: 'notion', label: 'Notion', protected: false },
               { id: 'prompts', label: 'Prompts IA', protected: false },
               { id: 'snippets', label: 'Snippets', protected: false },
               { id: 'cheatsheet', label: 'Cheatsheet', protected: false },
