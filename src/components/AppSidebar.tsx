@@ -51,6 +51,7 @@ const menuItems: MenuItem[] = [
   { id: 'musica', label: 'Biblioteca de Músicas', icon: Music },
   { id: 'favorites', label: 'Favoritos', icon: Star },
   { id: 'notes', label: 'Notas', icon: FileText },
+  { id: 'notion', label: 'Notion', icon: FileText },
   { id: 'prompts', label: 'Prompts IA', icon: Sparkles },
   { id: 'snippets', label: 'Snippets', icon: Code },
   { id: 'cheatsheet', label: 'Cheatsheet', icon: BookOpen },

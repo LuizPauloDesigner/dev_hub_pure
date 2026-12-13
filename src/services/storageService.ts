@@ -211,7 +211,7 @@ class StorageService {
       stockMaterials: entityData.stockMaterials || [],
       techSheets: entityData.techSheets || [],
       enabledModules: ((settings as any).enabledModules && (settings as any).enabledModules.length > 0) ? (settings as any).enabledModules : [
-        'dashboard', 'explorer', 'tutorial', 'wellness', 'musica', 'videos', 'favorites', 'notes',
+        'dashboard', 'explorer', 'tutorial', 'wellness', 'musica', 'videos', 'favorites', 'notes', 'notion',
         'prompts', 'snippets', 'cheatsheet', 'kanban', 'checklists',
         'passwords', 'contacts', 'orcamentos', 'precificador', 'estoque',
         'fichatecnica', 'finance', 'diary', 'draft', 'settings', 'profile', 'billing', 'integrations', 'analytics', 'wiki', 'assets', 'activity', 'planner', 'boards', 'flashcards'

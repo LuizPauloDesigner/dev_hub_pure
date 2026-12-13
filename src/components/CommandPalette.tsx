@@ -9,6 +9,7 @@ const commands = [
   { id: 'dashboard', label: 'Ir para Dashboard', icon: LayoutDashboard, action: 'navigate' },
   { id: 'favorites', label: 'Ir para Favoritos', icon: Star, action: 'navigate' },
   { id: 'notes', label: 'Ir para Notas', icon: FileText, action: 'navigate' },
+  { id: 'notion', label: 'Ir para Notion', icon: FileText, action: 'navigate' },
   { id: 'prompts', label: 'Ir para Prompts', icon: Sparkles, action: 'navigate' },
   { id: 'snippets', label: 'Ir para Snippets', icon: Code, action: 'navigate' },
   { id: 'cheatsheet', label: 'Ir para Cheatsheet', icon: BookOpen, action: 'navigate' },

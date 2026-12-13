@@ -928,7 +928,7 @@ const initialState: AppState = {
   },
   stockMaterials: [],
   techSheets: [],
-  enabledModules: ['dashboard', 'explorer', 'tutorial', 'wellness', 'musica', 'videos', 'favorites', 'notes', 'prompts', 'snippets', 'cheatsheet', 'kanban', 'checklists', 'passwords', 'contacts', 'orcamentos', 'precificador', 'estoque', 'fichatecnica', 'finance', 'diary', 'draft', 'settings', 'profile', 'billing', 'integrations', 'analytics', 'wiki', 'assets', 'activity', 'planner', 'boards', 'jarvis', 'flashcards'],
+  enabledModules: ['dashboard', 'explorer', 'tutorial', 'wellness', 'musica', 'videos', 'favorites', 'notes', 'notion', 'prompts', 'snippets', 'cheatsheet', 'kanban', 'checklists', 'passwords', 'contacts', 'orcamentos', 'precificador', 'estoque', 'fichatecnica', 'finance', 'diary', 'draft', 'settings', 'profile', 'billing', 'integrations', 'analytics', 'wiki', 'assets', 'activity', 'planner', 'boards', 'jarvis', 'flashcards'],
   notifications: [],
   integrations: [
     { id: 'github', provider: 'github', name: 'GitHub', description: 'Sincronize seus repositórios e gerencie issues diretamente do dashboard.', icon: 'Github', status: 'disconnected', category: 'dev', createdAt: new Date().toISOString() },
