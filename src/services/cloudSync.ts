@@ -47,6 +47,7 @@ const USER_DATA_ARRAY_KEYS: Array<keyof AppState> = [
   'moodPixels',
   'dreamBoard',
   'mediaItems',
+  'notionPages',
   'spotifyPlaylists',
 ];
 

@@ -461,6 +461,38 @@ export interface MediaItem {
   updatedAt?: string;
 }
 
+export type NotionBlockType =
+  | 'paragraph'
+  | 'h1'
+  | 'h2'
+  | 'h3'
+  | 'todo'
+  | 'bullet'
+  | 'code'
+  | 'quote'
+  | 'callout'
+  | 'divider';
+
+export interface NotionBlock {
+  id: string;
+  type: NotionBlockType;
+  content: string;
+  checked?: boolean;
+}
+
+export interface NotionPage {
+  id: string;
+  projectId: string;
+  parentId?: string;
+  title: string;
+  icon?: string;
+  coverColor?: string;
+  isFavorite?: boolean;
+  blocks: NotionBlock[];
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface SpotifyPlaylist {
   id: string;
   title: string;
@@ -679,6 +711,7 @@ export interface AppState {
   boardConnections: BoardConnection[];
   flashcards: EnglishFlashcard[];
   mediaItems: MediaItem[];
+  notionPages: NotionPage[];
   spotifyPlaylists: SpotifyPlaylist[];
 }
 
@@ -814,6 +847,9 @@ interface AppContextType {
   addMediaItem: (item: Omit<MediaItem, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateMediaItem: (id: string, updates: Partial<MediaItem>) => void;
   deleteMediaItem: (id: string) => void;
+  addNotionPage: (page: Omit<NotionPage, 'id' | 'createdAt' | 'updatedAt'>) => NotionPage;
+  updateNotionPage: (id: string, updates: Partial<NotionPage>) => void;
+  deleteNotionPage: (id: string) => void;
   addSpotifyPlaylist: (playlist: Omit<SpotifyPlaylist, 'id' | 'createdAt'>) => string;
   removeSpotifyPlaylist: (id: string) => void;
   isLoading: boolean;
@@ -916,6 +952,7 @@ const initialState: AppState = {
   dreamBoard: [],
   flashcards: INITIAL_FLASHCARDS,
   mediaItems: [],
+  notionPages: [],
   spotifyPlaylists: [],
 };
 
@@ -2087,6 +2124,47 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }));
   };
 
+  const addNotionPage = (page: Omit<NotionPage, 'id' | 'createdAt' | 'updatedAt'>): NotionPage => {
+    const now = new Date().toISOString();
+    const newPage: NotionPage = {
+      ...page,
+      id: `notion_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setState(prev => ({ ...prev, notionPages: [newPage, ...(prev.notionPages || [])] }));
+    return newPage;
+  };
+
+  const updateNotionPage = (id: string, updates: Partial<NotionPage>) => {
+    const now = new Date().toISOString();
+    setState(prev => ({
+      ...prev,
+      notionPages: (prev.notionPages || []).map(p => (p.id === id ? { ...p, ...updates, updatedAt: now } : p)),
+    }));
+  };
+
+  const deleteNotionPage = (id: string) => {
+    setState(prev => {
+      const all = prev.notionPages || [];
+      const toDelete = new Set<string>([id]);
+      let added = true;
+      while (added) {
+        added = false;
+        for (const p of all) {
+          if (p.parentId && toDelete.has(p.parentId) && !toDelete.has(p.id)) {
+            toDelete.add(p.id);
+            added = true;
+          }
+        }
+      }
+      return {
+        ...prev,
+        notionPages: all.filter(p => !toDelete.has(p.id)),
+      };
+    });
+  };
+
   const addSpotifyPlaylist = (playlist: Omit<SpotifyPlaylist, 'id' | 'createdAt'>) => {
     const newItem: SpotifyPlaylist = {
       ...playlist,
@@ -2321,6 +2399,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     addBoardConnection, deleteBoardConnection,
     addFlashcard, updateFlashcard, deleteFlashcard, markFlashcardReviewed, toggleFlashcardFavorite,
     addMediaItem, updateMediaItem, deleteMediaItem,
+    addNotionPage, updateNotionPage, deleteNotionPage,
     addSpotifyPlaylist, removeSpotifyPlaylist,
     isLoading
   }), [state, currentProject, currentTab, theme, searchQuery, isCommandPaletteOpen, isLoading]);

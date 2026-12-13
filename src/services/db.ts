@@ -49,9 +49,10 @@ const STORE_SCHEMAS: Record<string, StoreConfig> = {
   boardElements: { keyPath: 'id', indexes: [{ name: 'boardId', keyPath: 'boardId' }, { name: '_updated', keyPath: '_updated' }] },
   flashcards: { keyPath: 'id', indexes: [{ name: 'projectId', keyPath: 'projectId' }, { name: 'category', keyPath: 'category' }, { name: '_updated', keyPath: '_updated' }] },
   mediaItems: { keyPath: 'id', indexes: [{ name: 'projectId', keyPath: 'projectId' }, { name: 'category', keyPath: 'category' }, { name: 'status', keyPath: 'status' }, { name: '_updated', keyPath: '_updated' }] },
+  notionPages: { keyPath: 'id', indexes: [{ name: 'projectId', keyPath: 'projectId' }, { name: 'parentId', keyPath: 'parentId' }, { name: '_updated', keyPath: '_updated' }] },
 };
 
-const DB_VERSION = 9; // Incremented for Media & Reading Tracker module
+const DB_VERSION = 10; // Incremented for Notion Workspace module
 const DB_NAME = 'devCenterDB';
 
 class DevCenterDB {

@@ -92,6 +92,7 @@ const menuItems: MenuItem[] = [
   { id: 'videos', label: 'Vídeos', icon: MonitorPlay, category: 'personal' },
   { id: 'favorites', label: 'Favoritos', icon: Star, category: 'main' },
   { id: 'notes', label: 'Notas', icon: FileText, category: 'productivity' },
+  { id: 'notion', label: 'Notion', icon: FileText, category: 'productivity' },
   { id: 'prompts', label: 'Prompts IA', icon: Sparkles, category: 'productivity' },
   { id: 'snippets', label: 'Snippets', icon: Code, category: 'productivity' },
   { id: 'cheatsheet', label: 'Cheatsheet', icon: BookOpen, category: 'productivity' },

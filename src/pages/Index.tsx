@@ -12,6 +12,7 @@ import { DailyVerse } from '@/components/DailyVerse';
 // Direct imports for instant loading
 import { Dashboard } from '@/components/Dashboard';
 import { Notes } from '@/components/Notes';
+import { NotionWorkspace } from '@/components/NotionWorkspace';
 import { Prompts } from '@/components/Prompts';
 import { Snippets } from '@/components/Snippets';
 import { Cheatsheet } from '@/components/Cheatsheet';
@@ -54,6 +55,7 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
   tutorial: Tutorial,
   favorites: Favorites,
   notes: Notes,
+  notion: NotionWorkspace,
   prompts: Prompts,
   snippets: Snippets,
   cheatsheet: Cheatsheet,
